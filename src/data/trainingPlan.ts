@@ -2,6 +2,7 @@ import type { Workout, WorkoutExercise } from "../types/training";
 
 const noRest = { minimum: 0, maximum: 0 };
 const agilityRest = { minimum: 45, maximum: 60 };
+const activationRest = { minimum: 30, maximum: 45 };
 
 function warmupStep(exerciseId: string, note: string): WorkoutExercise {
   return { exerciseId, block: "warmup", sets: 1, target: { kind: "instruction", note }, restSeconds: noRest };
@@ -184,16 +185,16 @@ export const thursdayWorkout: Workout = {
     { id: "mobility", title: "C · Movilidad", note: "Suave, sin forzar el rango" },
   ],
   exercises: [
-    { exerciseId: "monster-walk", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 10 }, restSeconds: noRest },
-    { exerciseId: "lateral-band-walk", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: noRest },
-    { exerciseId: "miniband-glute-bridge", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 12 }, restSeconds: noRest },
-    { exerciseId: "pallof-press", block: "core", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: noRest },
-    { exerciseId: "side-plank", block: "core", sets: 2, target: { kind: "duration", durationSeconds: 25, perSide: true, note: "20–25 s por lado" }, restSeconds: noRest },
-    { exerciseId: "bird-dog", block: "core", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: noRest },
-    { exerciseId: "single-leg-balance", block: "core", sets: 2, target: { kind: "duration", durationSeconds: 30, perSide: true }, restSeconds: noRest },
+    { exerciseId: "monster-walk", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 10 }, restSeconds: activationRest },
+    { exerciseId: "lateral-band-walk", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: activationRest },
+    { exerciseId: "miniband-glute-bridge", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 12 }, restSeconds: activationRest },
+    { exerciseId: "pallof-press", block: "core", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: activationRest },
+    { exerciseId: "side-plank", block: "core", sets: 2, target: { kind: "duration", durationSeconds: 25, perSide: true, note: "20–25 s por lado" }, restSeconds: activationRest },
+    { exerciseId: "bird-dog", block: "core", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: activationRest },
+    { exerciseId: "single-leg-balance", block: "core", sets: 2, target: { kind: "duration", durationSeconds: 30, perSide: true }, restSeconds: activationRest },
     { exerciseId: "dynamic-mobility", block: "mobility", sets: 1, target: { kind: "instruction", note: "Movilidad de tobillo y cadera" }, restSeconds: noRest },
-    { exerciseId: "hip-flexor-stretch", block: "mobility", sets: 1, target: { kind: "instruction", note: "Estiramiento suave" }, restSeconds: noRest },
-    { exerciseId: "thoracic-mobility", block: "mobility", sets: 1, target: { kind: "instruction", note: "Movilidad torácica" }, restSeconds: noRest },
+    { exerciseId: "hip-flexor-stretch", block: "mobility", sets: 1, target: { kind: "duration", durationSeconds: 30, perSide: true, note: "30 s por lado" }, restSeconds: noRest },
+    { exerciseId: "thoracic-mobility", block: "mobility", sets: 1, target: { kind: "repetitions", repetitions: 8, perSide: true }, restSeconds: noRest },
   ],
 };
 

@@ -73,7 +73,7 @@ describe("training flow", () => {
 
     await user.click(screen.getAllByRole("button", { name: "Ejercicios" })[0]);
     expect(screen.getByRole("heading", { name: "Todos los ejercicios" })).toBeVisible();
-    expect(screen.getAllByRole("img")).toHaveLength(25);
+    expect(screen.getAllByRole("img")).toHaveLength(35);
     await user.click(screen.getAllByRole("button", { name: "Entrenar" })[0]);
     expect(screen.getByRole("button", { name: "Movilidad dinámica de tobillo y cadera" }))
       .toHaveAttribute("aria-expanded", "false");

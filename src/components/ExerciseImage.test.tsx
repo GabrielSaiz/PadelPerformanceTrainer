@@ -35,6 +35,16 @@ describe("ExerciseImage", () => {
         "lateral-movement-short": "desplazamiento-lateral-2-3-metros.webp",
         "advance-brake-retreat": "avanzar-frenar-retroceder.webp",
         "diagonal-movement-recovery": "desplazamiento-diagonal-y-recuperacion.webp",
+        "lateral-shuffle-warmup": "desplazamiento-lateral-suave.webp",
+        "monster-walk": "monster-walk.webp",
+        "lateral-band-walk": "lateral-walk-miniband.webp",
+        "miniband-glute-bridge": "puente-gluteo-miniband.webp",
+        "pallof-press": "pallof-press.webp",
+        "side-plank": "plancha-lateral.webp",
+        "bird-dog": "bird-dog.webp",
+        "single-leg-balance": "equilibrio-a-una-pierna.webp",
+        "hip-flexor-stretch": "estiramiento-flexores-cadera.webp",
+        "thoracic-mobility": "movilidad-toracica.webp",
       });
   });
 

@@ -7,13 +7,12 @@ import { ExercisesPage } from "./ExercisesPage";
 describe("ExercisesPage", () => {
   afterEach(cleanup);
 
-  it("lists the whole catalog and marks exercises whose illustration is pending", () => {
+  it("lists the whole catalog with every supplied illustration", () => {
     render(<ExercisesPage />);
     const illustrated = exercises.filter(({ imageFileName }) => imageFileName);
     expect(screen.getAllByRole("article")).toHaveLength(exercises.length);
     expect(screen.getAllByRole("img")).toHaveLength(illustrated.length);
-    expect(screen.getAllByText("Ilustración pendiente"))
-      .toHaveLength(exercises.length - illustrated.length);
+    expect(screen.queryByText("Ilustración pendiente")).not.toBeInTheDocument();
     expect(screen.getByRole("status"))
       .toHaveTextContent(`${exercises.length} de ${exercises.length} ejercicios`);
     for (const exercise of exercises) {
@@ -25,8 +24,6 @@ describe("ExercisesPage", () => {
           "src",
           `/images/exercises/${exercise.imageFileName}`,
         );
-      } else {
-        expect(within(article).getByText("Ilustración pendiente")).toBeVisible();
       }
     }
   });

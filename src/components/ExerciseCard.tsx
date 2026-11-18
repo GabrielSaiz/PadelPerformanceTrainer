@@ -4,6 +4,7 @@ import { exercises } from "../data/exercises";
 import { formatPrescription } from "../utils/prescription";
 import { ExerciseImage } from "./ExerciseImage";
 import { CountdownPanel, type CountdownController } from "./RestTimer";
+import { VisualCue } from "./VisualCue";
 import type {
   ExerciseProgress,
   WorkoutExercise,
@@ -44,6 +45,10 @@ export function ExerciseCard({
 
   const completedSets = progress.completedSets.filter(Boolean).length;
   const durationSeconds = item.target.kind === "duration" ? item.target.durationSeconds : undefined;
+  const exerciseCountdown =
+    timer.countdown?.kind === "exercise" && timer.countdown.exerciseId === item.exerciseId
+      ? timer.countdown
+      : null;
 
   return (
     <article className={`runner-exercise${completedSets === item.sets ? " exercise-done" : ""}`}>
@@ -87,6 +92,13 @@ export function ExerciseCard({
           <Clock3 size={14} aria-hidden="true" />
           Empezar · {durationSeconds} s
         </button>
+      )}
+      {item.exerciseId === "visual-cue-left-right" && (
+        <VisualCue
+          active={exerciseCountdown?.status === "running"}
+          paused={exerciseCountdown?.status === "paused"}
+          visible={exerciseCountdown !== null && exerciseCountdown.status !== "finished"}
+        />
       )}
       {item.block === "strength" && (
         <label className="load-input">

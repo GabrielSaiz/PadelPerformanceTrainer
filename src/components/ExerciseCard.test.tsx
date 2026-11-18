@@ -1,24 +1,27 @@
 import { useState } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
-import { mondayWorkout } from "../data/trainingPlan";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mondayWorkout, wednesdayWorkout } from "../data/trainingPlan";
 import { ExerciseCard } from "./ExerciseCard";
 import { useCountdown } from "./RestTimer";
 import type { ExerciseProgress } from "../types/training";
 
 const item = mondayWorkout.exercises.find(({ exerciseId }) => exerciseId === "goblet-squat")!;
 
-function Card({ completed = false }: { completed?: boolean }) {
+function Card({ completed = false, exerciseItem = item }: {
+  completed?: boolean;
+  exerciseItem?: typeof item;
+}) {
   const timer = useCountdown();
   const [progress, setProgress] = useState<ExerciseProgress>({
-    completedSets: Array.from({ length: item.sets }, () => completed),
+    completedSets: Array.from({ length: exerciseItem.sets }, () => completed),
     notes: "Keep this note",
     loadKg: 12,
   });
   return (
     <ExerciseCard
-      item={item}
+      item={exerciseItem}
       progress={progress}
       onToggleSet={(index) => {
         setProgress((current) => ({
@@ -34,7 +37,11 @@ function Card({ completed = false }: { completed?: boolean }) {
 }
 
 describe("ExerciseCard folding", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it("folds only after the final set, moves focus to the title and allows corrections", async () => {
     const user = userEvent.setup();
@@ -70,5 +77,32 @@ describe("ExerciseCard folding", () => {
     expect(screen.getAllByRole("button", { name: /Serie \d Hecha/ })).toHaveLength(item.sets);
     await user.click(title);
     expect(title).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("shows changing visual directions during the signal exercise and freezes them when paused", () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, "random")
+      .mockReturnValueOnce(0.9).mockReturnValueOnce(0.5)
+      .mockReturnValueOnce(0.1).mockReturnValueOnce(0.5);
+    const visualSignal = wednesdayWorkout.exercises.find(
+      ({ exerciseId }) => exerciseId === "visual-cue-left-right",
+    )!;
+    render(<Card exerciseItem={visualSignal} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Señales aleatorias · verde derecha · rojo izquierda",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Empezar · 15 s" }));
+    const cue = () => screen.getByRole("status", { name: /Señal/ });
+    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha");
+
+    act(() => vi.advanceTimersByTime(500));
+    fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
+    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha, pausada");
+    act(() => vi.advanceTimersByTime(5000));
+    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha, pausada");
+
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(cue()).toHaveAttribute("aria-label", "Señal rojo: izquierda");
   });
 });

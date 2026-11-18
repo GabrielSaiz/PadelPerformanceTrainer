@@ -242,7 +242,10 @@ export const exercises: Exercise[] = [
     imageFileName: "senial-visual-izquierda-derecha.webp",
     name: "Señal visual izquierda/derecha",
     description: "Respuesta lateral a una indicación visual.",
-    instructions: ["Desde una posición preparada, responde a la señal desplazándote al lado indicado."],
+    instructions: [
+      "Durante el temporizador, responde a cada señal desplazándote hacia el lado indicado.",
+      "En la app, verde significa derecha y rojo significa izquierda.",
+    ],
     equipment: [],
     capacity: "Reacción",
     safetyTips: ["Acuerda las señales y deja espacio suficiente para frenar."],
@@ -299,6 +302,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "lateral-shuffle-warmup",
+    imageFileName: "desplazamiento-lateral-suave.webp",
     name: "Desplazamientos laterales suaves",
     description: "Desplazamientos laterales de baja intensidad para preparar tobillos y caderas.",
     instructions: ["Desplázate de lado a lado con pasos cortos y sin cruzar los pies.", "Aumenta el ritmo de forma progresiva."],
@@ -308,6 +312,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "monster-walk",
+    imageFileName: "monster-walk.webp",
     name: "Monster Walk",
     description: "Pasos en diagonal hacia delante con una miniband para activar los glúteos.",
     instructions: [
@@ -320,6 +325,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "lateral-band-walk",
+    imageFileName: "lateral-walk-miniband.webp",
     name: "Lateral Walk con miniband",
     description: "Pasos laterales con miniband para activar la musculatura lateral de la cadera.",
     instructions: [
@@ -332,6 +338,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "miniband-glute-bridge",
+    imageFileName: "puente-gluteo-miniband.webp",
     name: "Puente de glúteos con miniband",
     description: "Elevación de cadera tumbado boca arriba con miniband sobre las rodillas.",
     instructions: [
@@ -344,6 +351,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "pallof-press",
+    imageFileName: "pallof-press.webp",
     name: "Pallof Press",
     description: "Antirrotación del tronco empujando una polea o banda hacia delante.",
     instructions: [
@@ -356,6 +364,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "side-plank",
+    imageFileName: "plancha-lateral.webp",
     name: "Plancha lateral",
     description: "Sostén isométrico de lado apoyado en el antebrazo.",
     instructions: [
@@ -368,6 +377,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "bird-dog",
+    imageFileName: "bird-dog.webp",
     name: "Bird Dog",
     description: "Extensión alterna de brazo y pierna opuestos en cuadrupedia.",
     instructions: [
@@ -380,6 +390,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "single-leg-balance",
+    imageFileName: "equilibrio-a-una-pierna.webp",
     name: "Equilibrio a una pierna",
     description: "Estabilidad apoyado sobre una sola pierna.",
     instructions: ["Apóyate sobre una pierna con la rodilla ligeramente flexionada y mantén el equilibrio; cambia de pierna."],
@@ -389,6 +400,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "hip-flexor-stretch",
+    imageFileName: "estiramiento-flexores-cadera.webp",
     name: "Estiramiento de flexores de cadera",
     description: "Estiramiento suave de la parte delantera de la cadera en posición de caballero.",
     instructions: [
@@ -401,6 +413,7 @@ export const exercises: Exercise[] = [
   },
   {
     id: "thoracic-mobility",
+    imageFileName: "movilidad-toracica.webp",
     name: "Movilidad torácica",
     description: "Rotaciones controladas de la parte alta de la espalda.",
     instructions: ["En cuadrupedia o de lado, rota el tronco abriendo el brazo hacia el techo y vuelve despacio."],

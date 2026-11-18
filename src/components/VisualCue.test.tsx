@@ -1,0 +1,50 @@
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { VisualCue } from "./VisualCue";
+
+describe("VisualCue", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("shows random green-right and red-left cues while active", () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.9).mockReturnValueOnce(0.5)
+      .mockReturnValueOnce(0.1).mockReturnValueOnce(0.5);
+
+    const { rerender } = render(<VisualCue active paused={false} visible />);
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "aria-label",
+      "Señal verde: derecha",
+    );
+    expect(screen.getByText("Verde")).toBeVisible();
+    expect(screen.getByText("Derecha")).toBeVisible();
+
+    act(() => vi.advanceTimersByTime(1700));
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "aria-label",
+      "Señal rojo: izquierda",
+    );
+    expect(screen.getByText("Rojo")).toBeVisible();
+    expect(screen.getByText("Izquierda")).toBeVisible();
+
+    rerender(<VisualCue active={false} paused visible />);
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "aria-label",
+      "Señal rojo: izquierda, pausada",
+    );
+    expect(screen.getByText("Pausada")).toBeVisible();
+  });
+
+  it("does not start signaling before the exercise timer runs", () => {
+    render(<VisualCue active={false} paused={false} visible={false} />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Señales aleatorias · verde derecha · rojo izquierda",
+    );
+    expect(screen.queryByText("Derecha")).not.toBeInTheDocument();
+    expect(screen.queryByText("Izquierda")).not.toBeInTheDocument();
+  });
+});

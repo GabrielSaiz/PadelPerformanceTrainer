@@ -79,8 +79,36 @@ describe("Wednesday and Thursday workouts", () => {
     expect(thursdayWorkout.weekday).toBe(4);
     expect(thursdayWorkout.durationMinutes).toEqual({ minimum: 20, maximum: 25 });
     expect(summary(thursdayWorkout)).toEqual([
-      "monster-walk:2x10:rest0-0", "lateral-band-walk:2x10/side:rest0-0", "miniband-glute-bridge:2x12:rest0-0",
-      "pallof-press:2x10/side:rest0-0", "side-plank:2x25s/side:rest0-0", "bird-dog:2x10/side:rest0-0", "single-leg-balance:2x30s/side:rest0-0",
+      "monster-walk:2x10:rest30-45", "lateral-band-walk:2x10/side:rest30-45", "miniband-glute-bridge:2x12:rest30-45",
+      "pallof-press:2x10/side:rest30-45", "side-plank:2x25s/side:rest30-45", "bird-dog:2x10/side:rest30-45", "single-leg-balance:2x30s/side:rest30-45",
+      "hip-flexor-stretch:1x30s/side:rest0-0", "thoracic-mobility:1x8/side:rest0-0",
     ]);
+  });
+
+  it("uses the supplied illustrations and provides timed breaks for Thursday's active work", () => {
+    const expectedImages = {
+      "lateral-shuffle-warmup": "desplazamiento-lateral-suave.webp",
+      "monster-walk": "monster-walk.webp",
+      "lateral-band-walk": "lateral-walk-miniband.webp",
+      "miniband-glute-bridge": "puente-gluteo-miniband.webp",
+      "pallof-press": "pallof-press.webp",
+      "side-plank": "plancha-lateral.webp",
+      "bird-dog": "bird-dog.webp",
+      "single-leg-balance": "equilibrio-a-una-pierna.webp",
+      "hip-flexor-stretch": "estiramiento-flexores-cadera.webp",
+      "thoracic-mobility": "movilidad-toracica.webp",
+    };
+
+    for (const [exerciseId, imageFileName] of Object.entries(expectedImages)) {
+      expect(exercises.find(({ id }) => id === exerciseId)?.imageFileName).toBe(imageFileName);
+    }
+
+    for (const item of thursdayWorkout.exercises) {
+      if (item.block === "mobility") {
+        expect(item.restSeconds).toEqual({ minimum: 0, maximum: 0 });
+        continue;
+      }
+      expect(item.restSeconds).toEqual({ minimum: 30, maximum: 45 });
+    }
   });
 });
