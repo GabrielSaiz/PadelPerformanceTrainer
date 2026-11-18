@@ -1,5 +1,3 @@
-export type ExerciseBlock = "warmup" | "plyometrics" | "strength" | "core";
-
 export interface Exercise {
   id: string;
   name: string;
@@ -13,7 +11,7 @@ export interface Exercise {
 
 export interface WorkoutExercise {
   exerciseId: string;
-  block: ExerciseBlock;
+  block: string;
   sets: number;
   target: {
     kind: "repetitions" | "duration" | "instruction";
@@ -30,6 +28,12 @@ export interface WorkoutExercise {
   };
 }
 
+export interface WorkoutBlock {
+  id: string;
+  title: string;
+  note: string;
+}
+
 export interface Workout {
   id: string;
   name: string;
@@ -39,6 +43,13 @@ export interface Workout {
     maximum: number;
   };
   focus: string;
+  description: string;
+  objective: {
+    title: string;
+    text: string;
+  };
+  advice?: string;
+  blocks: WorkoutBlock[];
   exercises: WorkoutExercise[];
 }
 

@@ -1,4 +1,11 @@
-import type { Workout } from "../types/training";
+import type { Workout, WorkoutExercise } from "../types/training";
+
+const noRest = { minimum: 0, maximum: 0 };
+const agilityRest = { minimum: 45, maximum: 60 };
+
+function warmupStep(exerciseId: string, note: string): WorkoutExercise {
+  return { exerciseId, block: "warmup", sets: 1, target: { kind: "instruction", note }, restSeconds: noRest };
+}
 
 export const mondayWorkout: Workout = {
   id: "monday-strength-power",
@@ -6,6 +13,17 @@ export const mondayWorkout: Workout = {
   weekday: 1,
   durationMinutes: { minimum: 45, maximum: 50 },
   focus: "Fuerza funcional, saltos y control del core",
+  description: "Fuerza funcional y potencia para llegar a cada bola con más control.",
+  objective: {
+    title: "Muévete bien. Después, más rápido.",
+    text: "Aterrizajes estables, repeticiones limpias y suficiente descanso para mantener la calidad en cada esfuerzo.",
+  },
+  blocks: [
+    { id: "warmup", title: "Calentamiento", note: "8 min · Prepara el cuerpo" },
+    { id: "plyometrics", title: "A · Potencia", note: "Aterrizajes silenciosos y estables" },
+    { id: "strength", title: "B · Fuerza", note: "Técnica sólida, sin llegar al fallo" },
+    { id: "core", title: "C · Core", note: "Control y estabilidad" },
+  ],
   exercises: [
     {
       exerciseId: "dynamic-mobility",
@@ -112,4 +130,71 @@ export const mondayWorkout: Workout = {
   ],
 };
 
-export const workouts: Workout[] = [mondayWorkout];
+export const wednesdayWorkout: Workout = {
+  id: "wednesday-agility-reaction",
+  name: "Agilidad y reacción",
+  weekday: 3,
+  durationMinutes: { minimum: 35, maximum: 40 },
+  focus: "Velocidad de pies, reacción y desplazamientos específicos de pádel",
+  description: "Pies rápidos y respuestas precisas para llegar antes a cada bola.",
+  objective: {
+    title: "Rápido, pero siempre preciso.",
+    text: "Haz pausas suficientes para que cada repetición sea rápida y limpia. No es un circuito de agotamiento.",
+  },
+  blocks: [
+    { id: "warmup", title: "Calentamiento", note: "8 min · Prepara el cuerpo" },
+    { id: "footwork", title: "A · Velocidad de pies", note: "Pasos cortos, rápidos y precisos" },
+    { id: "reaction", title: "B · Reacción", note: "Responde rápido y frena con control" },
+    { id: "padel-movement", title: "C · Desplazamientos de pádel", note: "Calidad antes que agotamiento" },
+  ],
+  exercises: [
+    warmupStep("dynamic-mobility", "Como parte del calentamiento de 8 min"),
+    warmupStep("light-skipping", "Suave, como parte del calentamiento"),
+    warmupStep("lateral-shuffle-warmup", "Suaves, como parte del calentamiento"),
+    warmupStep("progressive-acceleration", "Aceleraciones y frenadas progresivas"),
+    { exerciseId: "agility-ladder", block: "footwork", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },
+    { exerciseId: "quick-lateral-steps", block: "footwork", sets: 3, target: { kind: "duration", durationSeconds: 15 }, restSeconds: agilityRest },
+    { exerciseId: "lateral-movement-return", block: "footwork", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },
+    { exerciseId: "split-step-lateral-start", block: "footwork", sets: 3, target: { kind: "repetitions", repetitions: 5, perSide: true }, restSeconds: agilityRest },
+    { exerciseId: "drop-catch-tennis-ball", block: "reaction", sets: 3, target: { kind: "repetitions", repetitions: 6 }, restSeconds: agilityRest },
+    { exerciseId: "visual-cue-left-right", block: "reaction", sets: 4, target: { kind: "duration", durationSeconds: 15 }, restSeconds: agilityRest },
+    { exerciseId: "auditory-cue-movement", block: "reaction", sets: 3, target: { kind: "repetitions", repetitions: 5 }, restSeconds: agilityRest },
+    { exerciseId: "irregular-ball-reaction", block: "reaction", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },
+    { exerciseId: "lateral-movement-short", block: "padel-movement", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },
+    { exerciseId: "advance-brake-retreat", block: "padel-movement", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },
+    { exerciseId: "diagonal-movement-recovery", block: "padel-movement", sets: 3, target: { kind: "repetitions", repetitions: 4 }, restSeconds: agilityRest },
+  ],
+};
+
+export const thursdayWorkout: Workout = {
+  id: "thursday-activation-core",
+  name: "Pádel técnico + activación",
+  weekday: 4,
+  durationMinutes: { minimum: 20, maximum: 25 },
+  focus: "Activación con miniband, core y estabilidad después del pádel técnico",
+  description: "Activación, core y estabilidad para cerrar el día de técnica.",
+  objective: {
+    title: "Solo si llegas recuperado.",
+    text: "Hazla después de la sesión técnica de pádel. Prioriza el control y la estabilidad sobre la intensidad.",
+  },
+  advice: "Si el pádel técnico ha sido más exigente de lo habitual, reduce o elimina esta sesión.",
+  blocks: [
+    { id: "activation", title: "A · Activación con miniband", note: "Cadera y glúteos activos" },
+    { id: "core", title: "B · Core y estabilidad", note: "Control antes que velocidad" },
+    { id: "mobility", title: "C · Movilidad", note: "Suave, sin forzar el rango" },
+  ],
+  exercises: [
+    { exerciseId: "monster-walk", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 10 }, restSeconds: noRest },
+    { exerciseId: "lateral-band-walk", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: noRest },
+    { exerciseId: "miniband-glute-bridge", block: "activation", sets: 2, target: { kind: "repetitions", repetitions: 12 }, restSeconds: noRest },
+    { exerciseId: "pallof-press", block: "core", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: noRest },
+    { exerciseId: "side-plank", block: "core", sets: 2, target: { kind: "duration", durationSeconds: 25, perSide: true, note: "20–25 s por lado" }, restSeconds: noRest },
+    { exerciseId: "bird-dog", block: "core", sets: 2, target: { kind: "repetitions", repetitions: 10, perSide: true }, restSeconds: noRest },
+    { exerciseId: "single-leg-balance", block: "core", sets: 2, target: { kind: "duration", durationSeconds: 30, perSide: true }, restSeconds: noRest },
+    { exerciseId: "dynamic-mobility", block: "mobility", sets: 1, target: { kind: "instruction", note: "Movilidad de tobillo y cadera" }, restSeconds: noRest },
+    { exerciseId: "hip-flexor-stretch", block: "mobility", sets: 1, target: { kind: "instruction", note: "Estiramiento suave" }, restSeconds: noRest },
+    { exerciseId: "thoracic-mobility", block: "mobility", sets: 1, target: { kind: "instruction", note: "Movilidad torácica" }, restSeconds: noRest },
+  ],
+};
+
+export const workouts: Workout[] = [mondayWorkout, wednesdayWorkout, thursdayWorkout];

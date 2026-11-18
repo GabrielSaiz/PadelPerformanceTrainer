@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exercises } from "./exercises";
-import { mondayWorkout } from "./trainingPlan";
+import { mondayWorkout, thursdayWorkout, wednesdayWorkout, workouts } from "./trainingPlan";
 
 describe("Monday workout", () => {
   it("preserves the exercises, doses, and recovery ranges from the MVP plan", () => {
@@ -44,5 +44,43 @@ describe("Monday workout", () => {
     expect(
       mondayWorkout.exercises.every(({ exerciseId }) => exerciseIds.has(exerciseId)),
     ).toBe(true);
+  });
+});
+
+describe.each(workouts.map((workout) => [workout.name, workout] as const))("%s", (_, workout) => {
+  it("references existing exercises once and only uses declared blocks", () => {
+    const exerciseIds = new Set(exercises.map(({ id }) => id));
+    const workoutExerciseIds = workout.exercises.map(({ exerciseId }) => exerciseId);
+    const blockIds = workout.blocks.map(({ id }) => id);
+    expect(workoutExerciseIds.filter((id) => !exerciseIds.has(id))).toEqual([]);
+    expect(new Set(workoutExerciseIds).size).toBe(workoutExerciseIds.length);
+    expect(workout.exercises.filter(({ block }) => !blockIds.includes(block))).toEqual([]);
+    expect(blockIds.filter((id) => !workout.exercises.some(({ block }) => block === id))).toEqual([]);
+  });
+});
+
+describe("Wednesday and Thursday workouts", () => {
+  it("follow the doses from the MVP plan", () => {
+    const summary = (workout: typeof mondayWorkout) =>
+      workout.exercises
+        .filter(({ target }) => target.kind !== "instruction")
+        .map(({ exerciseId, sets, target, restSeconds }) =>
+          `${exerciseId}:${sets}x${target.durationSeconds ?? target.repetitions}${target.kind === "duration" ? "s" : ""}${target.perSide ? "/side" : ""}:rest${restSeconds.minimum}-${restSeconds.maximum}`);
+
+    expect(wednesdayWorkout.weekday).toBe(3);
+    expect(wednesdayWorkout.durationMinutes).toEqual({ minimum: 35, maximum: 40 });
+    expect(summary(wednesdayWorkout)).toEqual([
+      "agility-ladder:3x20s:rest45-60", "quick-lateral-steps:3x15s:rest45-60", "lateral-movement-return:3x20s:rest45-60",
+      "split-step-lateral-start:3x5/side:rest45-60", "drop-catch-tennis-ball:3x6:rest45-60", "visual-cue-left-right:4x15s:rest45-60",
+      "auditory-cue-movement:3x5:rest45-60", "irregular-ball-reaction:3x20s:rest45-60", "lateral-movement-short:3x20s:rest45-60",
+      "advance-brake-retreat:3x20s:rest45-60", "diagonal-movement-recovery:3x4:rest45-60",
+    ]);
+
+    expect(thursdayWorkout.weekday).toBe(4);
+    expect(thursdayWorkout.durationMinutes).toEqual({ minimum: 20, maximum: 25 });
+    expect(summary(thursdayWorkout)).toEqual([
+      "monster-walk:2x10:rest0-0", "lateral-band-walk:2x10/side:rest0-0", "miniband-glute-bridge:2x12:rest0-0",
+      "pallof-press:2x10/side:rest0-0", "side-plank:2x25s/side:rest0-0", "bird-dog:2x10/side:rest0-0", "single-leg-balance:2x30s/side:rest0-0",
+    ]);
   });
 });

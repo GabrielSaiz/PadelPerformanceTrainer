@@ -33,7 +33,7 @@ export function HistoryPage({ sessions, onImport }: {
           <span className="empty-icon"><Dumbbell size={22} aria-hidden="true" /></span>
           <h2>Tu primera sesión empieza aquí</h2>
           <p>
-            Cuando completes el entrenamiento del lunes, aparecerá aquí con su
+            Cuando completes un entrenamiento, aparecerá aquí con su
             duración, ejercicios y notas.
           </p>
         </section>

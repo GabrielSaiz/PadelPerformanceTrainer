@@ -7,21 +7,26 @@ import { ExercisesPage } from "./ExercisesPage";
 describe("ExercisesPage", () => {
   afterEach(cleanup);
 
-  it("lists the whole catalog with an illustration for every current exercise", () => {
+  it("lists the whole catalog and marks exercises whose illustration is pending", () => {
     render(<ExercisesPage />);
+    const illustrated = exercises.filter(({ imageFileName }) => imageFileName);
     expect(screen.getAllByRole("article")).toHaveLength(exercises.length);
-    expect(screen.getAllByRole("img")).toHaveLength(25);
-    expect(screen.queryByText("Ilustración pendiente")).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("25 de 25 ejercicios");
+    expect(screen.getAllByRole("img")).toHaveLength(illustrated.length);
+    expect(screen.getAllByText("Ilustración pendiente"))
+      .toHaveLength(exercises.length - illustrated.length);
+    expect(screen.getByRole("status"))
+      .toHaveTextContent(`${exercises.length} de ${exercises.length} ejercicios`);
     for (const exercise of exercises) {
       const heading = screen.getByRole("heading", { name: exercise.name });
       expect(heading).toBeVisible();
+      const article = heading.closest("article")!;
       if (exercise.imageFileName) {
-        const article = heading.closest("article")!;
         expect(within(article).getByRole("img")).toHaveAttribute(
           "src",
           `/images/exercises/${exercise.imageFileName}`,
         );
+      } else {
+        expect(within(article).getByText("Ilustración pendiente")).toBeVisible();
       }
     }
   });

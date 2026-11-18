@@ -22,7 +22,7 @@ function createSession(): WorkoutSession {
 
 function Runner({ onSave = () => true }: { onSave?: () => boolean }) {
   const [session, setSession] = useState(createSession);
-  return <WorkoutRunner session={session} onToggleSet={(exerciseId, index) => {
+  return <WorkoutRunner workout={mondayWorkout} session={session} onToggleSet={(exerciseId, index) => {
     if (!onSave()) return false;
     setSession((current) => {
       const progress = current.exerciseProgress[exerciseId];
@@ -50,7 +50,7 @@ describe("workout countdown integration", () => {
 
   it("shows a countdown only for timed exercises and leaves the set manual at zero", () => {
     const onToggleSet = vi.fn(() => true);
-    render(<WorkoutRunner session={createSession()} onToggleSet={onToggleSet}
+    render(<WorkoutRunner workout={mondayWorkout} session={createSession()} onToggleSet={onToggleSet}
       onUpdateExercise={vi.fn()} onUpdateNotes={vi.fn()} onFinish={vi.fn()} />);
     const plank = screen.getByRole("heading", { name: "Plancha frontal" }).closest("article")!;
     const squat = screen.getByRole("heading", { name: "Sentadilla goblet" }).closest("article")!;

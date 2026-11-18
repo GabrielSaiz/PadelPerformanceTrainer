@@ -1,23 +1,18 @@
 import { Check, Clock3, Flag } from "lucide-react";
 import { useState } from "react";
 import { exercises } from "../data/exercises";
-import { mondayWorkout } from "../data/trainingPlan";
 import type {
   ExerciseProgress,
+  Workout,
   WorkoutSession,
 } from "../types/training";
 import { formatDuration } from "../utils/format";
+import { weekdayNames } from "../utils/weekPlan";
 import { useCountdown } from "./RestTimer";
 import { ExerciseCard } from "./ExerciseCard";
 
-const blockDetails = [
-  { id: "warmup", title: "Calentamiento", note: "8 min · Prepara el cuerpo" },
-  { id: "plyometrics", title: "A · Potencia", note: "Aterrizajes silenciosos y estables" },
-  { id: "strength", title: "B · Fuerza", note: "Técnica sólida, sin llegar al fallo" },
-  { id: "core", title: "C · Core", note: "Control y estabilidad" },
-] as const;
-
 interface WorkoutRunnerProps {
+  workout: Workout;
   session: WorkoutSession;
   onToggleSet: (exerciseId: string, setIndex: number) => boolean;
   onUpdateExercise: (
@@ -29,6 +24,7 @@ interface WorkoutRunnerProps {
 }
 
 export function WorkoutRunner({
+  workout,
   session,
   onToggleSet,
   onUpdateExercise,
@@ -37,15 +33,15 @@ export function WorkoutRunner({
 }: WorkoutRunnerProps) {
   const timer = useCountdown();
   const [showFinishMessage, setShowFinishMessage] = useState(false);
-  const allSets = mondayWorkout.exercises.reduce((total, item) => total + item.sets, 0);
-  const completedSets = mondayWorkout.exercises.reduce(
+  const allSets = workout.exercises.reduce((total, item) => total + item.sets, 0);
+  const completedSets = workout.exercises.reduce(
     (total, item) =>
       total +
       (session.exerciseProgress[item.exerciseId]?.completedSets.filter(Boolean).length ?? 0),
     0,
   );
   const progressPercent = Math.round((completedSets / allSets) * 100);
-  const nextExercise = mondayWorkout.exercises.find((item) =>
+  const nextExercise = workout.exercises.find((item) =>
     session.exerciseProgress[item.exerciseId]?.completedSets.some((done) => !done),
   );
   const nextExerciseName = nextExercise
@@ -56,8 +52,8 @@ export function WorkoutRunner({
     <div className="page-stack runner-page">
       <div className="runner-header">
         <div>
-          <p className="eyebrow">SESIÓN DEL LUNES · EN CURSO</p>
-          <h1>{mondayWorkout.name}</h1>
+          <p className="eyebrow">SESIÓN DEL {weekdayNames[workout.weekday].toUpperCase()} · EN CURSO</p>
+          <h1>{workout.name}</h1>
           <p className="page-subtitle">A tu ritmo, con buena técnica.</p>
         </div>
         <div
@@ -98,8 +94,8 @@ export function WorkoutRunner({
       )}
 
       <div className="runner-blocks">
-        {blockDetails.map((block) => {
-          const items = mondayWorkout.exercises.filter((item) => item.block === block.id);
+        {workout.blocks.map((block) => {
+          const items = workout.exercises.filter((item) => item.block === block.id);
           return (
             <section className="runner-block" key={block.id}>
               <div className="runner-block-heading">

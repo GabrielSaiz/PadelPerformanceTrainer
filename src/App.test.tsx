@@ -6,6 +6,8 @@ import { serializeHistory } from "./services/historyTransfer";
 
 describe("training flow", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-16T10:00:00"));
     window.localStorage.clear();
     vi.stubGlobal("crypto", {
       ...window.crypto,
@@ -15,6 +17,7 @@ describe("training flow", () => {
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -129,5 +132,45 @@ describe("training flow", () => {
       .toHaveLength(2);
     expect(JSON.parse(window.localStorage.getItem("padel-performance-trainer") ?? "{}").sessions)
       .toHaveLength(2);
+  });
+
+  it("lets the athlete run any workout of the week, not only the next one", async () => {
+    vi.setSystemTime(new Date("2026-11-18T10:00:00"));
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByText("SESIÓN DE HOY")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Agilidad y reacción" })).toBeVisible();
+
+    await user.click(screen.getAllByRole("button", { name: "Semana" })[0]);
+    const monday = screen.getByRole("heading", { name: "Fuerza y potencia de piernas" }).closest("article")!;
+    expect(within(monday).getByText("Pendiente")).toBeVisible();
+    const wednesday = screen.getByRole("heading", { name: "Agilidad y reacción" }).closest("article")!;
+    expect(within(wednesday).getByText("Hoy")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Abrir sesión: Fuerza y potencia de piernas" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Fuerza y potencia de piernas" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Fuerza y potencia de piernas/, pressed: true })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Empezar entrenamiento/ }));
+    expect(screen.getByText("SESIÓN DEL LUNES · EN CURSO")).toBeVisible();
+
+    await user.click(screen.getAllByRole("button", { name: "Semana" })[0]);
+    await user.click(screen.getByRole("button", { name: "Abrir sesión: Pádel técnico + activación" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Tienes «Fuerza y potencia de piernas» en curso. Finalízala para empezar «Pádel técnico + activación».",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Finalizar sesión" }));
+    await user.click(screen.getByRole("button", { name: /Guardar y finalizar sesión/ }));
+    expect(screen.getByRole("button", { name: /Agilidad y reacción/, pressed: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Fuerza y potencia de piernas/ })).toHaveTextContent("Completada");
+
+    await user.click(screen.getByRole("button", { name: /Pádel técnico \+ activación/ }));
+    expect(screen.getByText("SESIÓN DEL JUEVES")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Empezar entrenamiento/ }));
+    expect(screen.getByRole("heading", { level: 1, name: "Pádel técnico + activación" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Monster Walk" })).toBeVisible();
+    expect(JSON.parse(localStorage.getItem("padel-performance-trainer")!).activeSession.workoutId)
+      .toBe("thursday-activation-core");
   });
 });

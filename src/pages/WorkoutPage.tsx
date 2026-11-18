@@ -1,13 +1,18 @@
 import { ArrowRight, Check, Clock3, Dumbbell, ShieldCheck } from "lucide-react";
 import { exercises } from "../data/exercises";
-import { mondayWorkout } from "../data/trainingPlan";
-import type { ExerciseProgress, WorkoutSession } from "../types/training";
+import { workouts } from "../data/trainingPlan";
+import type { ExerciseProgress, Workout, WorkoutSession } from "../types/training";
 import { WorkoutRunner } from "../components/WorkoutRunner";
 import { ExerciseImage } from "../components/ExerciseImage";
+import { formatTarget } from "../utils/prescription";
+import { getWorkoutStatus, weekdayNames, type WorkoutStatus } from "../utils/weekPlan";
 
 interface WorkoutPageProps {
+  workout: Workout;
+  sessions: WorkoutSession[];
   activeSession: WorkoutSession | null;
-  onStart: () => void;
+  onSelectWorkout: (workoutId: string) => void;
+  onStart: (workoutId: string) => void;
   onToggleSet: (exerciseId: string, setIndex: number) => boolean;
   onUpdateExercise: (
     exerciseId: string,
@@ -15,76 +20,96 @@ interface WorkoutPageProps {
   ) => void;
   onUpdateNotes: (notes: string) => void;
   onFinish: () => void;
-  completedSessions: number;
 }
+
+const statusLabels: Record<WorkoutStatus, string | null> = {
+  active: "En curso",
+  completed: "Completada",
+  today: "Hoy",
+  missed: "Pendiente",
+  upcoming: null,
+};
 
 export function WorkoutPage(props: WorkoutPageProps) {
   const {
+    workout,
+    sessions,
     activeSession,
     onToggleSet,
     onUpdateExercise,
     onUpdateNotes,
     onFinish,
   } = props;
-  if (activeSession?.workoutId === mondayWorkout.id) {
-    return (
-      <WorkoutRunner
-        session={activeSession}
-        onToggleSet={onToggleSet}
-        onUpdateExercise={onUpdateExercise}
-        onUpdateNotes={onUpdateNotes}
-        onFinish={onFinish}
-      />
-    );
-  }
+
   if (activeSession) {
+    const activeWorkout = workouts.find(({ id }) => id === activeSession.workoutId);
+    if (!activeWorkout) {
+      throw new Error(`Workout data is missing for "${activeSession.workoutId}".`);
+    }
     return (
       <div className="page-stack">
-        <div className="page-heading">
-          <div>
-            <p className="eyebrow">SESIÓN EN CURSO</p>
-            <h1>Termina tu sesión actual.</h1>
+        {activeWorkout.id !== workout.id && (
+          <div className="inline-notice" role="status">
+            Tienes «{activeWorkout.name}» en curso. Finalízala para empezar «{workout.name}».
           </div>
-        </div>
-        <section className="empty-state card-surface">
-          <span className="empty-icon"><Clock3 size={22} aria-hidden="true" /></span>
-          <h2>Hay una sesión guardada en curso</h2>
-          <p>Finalízala antes de iniciar otra para conservar tu registro.</p>
-        </section>
+        )}
+        <WorkoutRunner
+          workout={activeWorkout}
+          session={activeSession}
+          onToggleSet={onToggleSet}
+          onUpdateExercise={onUpdateExercise}
+          onUpdateNotes={onUpdateNotes}
+          onFinish={onFinish}
+        />
       </div>
     );
   }
 
-  const groups = [
-    { block: "warmup", title: "Calentamiento", subtitle: "8 min · Prepara el cuerpo" },
-    { block: "plyometrics", title: "A · Potencia", subtitle: "Saltos con aterrizajes de calidad" },
-    { block: "strength", title: "B · Fuerza", subtitle: "Carga controlada, sin llegar al fallo" },
-    { block: "core", title: "C · Core", subtitle: "Estabilidad y control" },
-  ] as const;
+  const now = new Date();
+  const weekday = weekdayNames[workout.weekday];
 
   return (
     <div className="page-stack">
+      <section className="workout-picker" aria-labelledby="workout-picker-title">
+        <h2 id="workout-picker-title" className="eyebrow">ELIGE TU SESIÓN</h2>
+        <div className="workout-picker-options">
+          {workouts.map((option) => {
+            const status = statusLabels[getWorkoutStatus(option, { now, sessions, activeSession })];
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={`workout-picker-option${option.id === workout.id ? " is-selected" : ""}`}
+                aria-pressed={option.id === workout.id}
+                onClick={() => props.onSelectWorkout(option.id)}
+              >
+                <span className="workout-picker-day">{weekdayNames[option.weekday].slice(0, 3)}</span>
+                <strong>{option.name}</strong>
+                {status && <span className="workout-picker-status">{status}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <div className="page-heading workout-heading">
         <div>
-          <p className="eyebrow">SESIÓN DEL LUNES · BLOQUE 01</p>
-          <h1>{mondayWorkout.name}</h1>
-          <p className="page-subtitle">{mondayWorkout.focus}</p>
+          <p className="eyebrow">SESIÓN DEL {weekday.toUpperCase()}</p>
+          <h1>{workout.name}</h1>
+          <p className="page-subtitle">{workout.focus}</p>
         </div>
         <span className="workout-duration">
           <Clock3 size={16} aria-hidden="true" />
-          45–50 min
+          {workout.durationMinutes.minimum}–{workout.durationMinutes.maximum} min
         </span>
       </div>
 
       <div className="workout-intro-grid">
         <section className="workout-intro card-surface">
           <p className="eyebrow">OBJETIVO DE HOY</p>
-          <h2>Muévete bien. Después, más rápido.</h2>
-          <p>
-            Aterrizajes estables, repeticiones limpias y suficiente descanso para
-            mantener la calidad en cada esfuerzo.
-          </p>
-          <button className="button button-dark" type="button" onClick={props.onStart}>
+          <h2>{workout.objective.title}</h2>
+          <p>{workout.objective.text}</p>
+          <button className="button button-dark" type="button" onClick={() => props.onStart(workout.id)}>
             Empezar entrenamiento <ArrowRight size={17} aria-hidden="true" />
           </button>
         </section>
@@ -93,6 +118,7 @@ export function WorkoutPage(props: WorkoutPageProps) {
           <div>
             <strong>Calidad antes que carga</strong>
             <p>
+              {workout.advice && <>{workout.advice} </>}
               No entrenes al fallo. Para si aparece dolor o pierdes la técnica.
               Si es posible, entrena con supervisión profesional.
             </p>
@@ -103,23 +129,23 @@ export function WorkoutPage(props: WorkoutPageProps) {
       <section className="exercise-preview" aria-labelledby="exercise-preview-title">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{mondayWorkout.exercises.length} EJERCICIOS</p>
+            <p className="eyebrow">{workout.exercises.length} EJERCICIOS</p>
             <h2 id="exercise-preview-title">Así será la sesión</h2>
           </div>
           <span className="preview-progress">
-            <Check size={14} aria-hidden="true" /> {props.completedSessions} sesiones guardadas
+            <Check size={14} aria-hidden="true" /> {sessions.length} sesiones guardadas
           </span>
         </div>
-        {groups.map((group) => {
-          const groupExercises = mondayWorkout.exercises.filter(
-            (item) => item.block === group.block,
+        {workout.blocks.map((group) => {
+          const groupExercises = workout.exercises.filter(
+            (item) => item.block === group.id,
           );
           return (
-            <section className="exercise-group" key={group.block}>
+            <section className="exercise-group" key={group.id}>
               <div className="exercise-group-heading">
                 <div>
                   <h3>{group.title}</h3>
-                  <p>{group.subtitle}</p>
+                  <p>{group.note}</p>
                 </div>
                 <span>{String(groupExercises.length).padStart(2, "0")}</span>
               </div>
@@ -135,7 +161,7 @@ export function WorkoutPage(props: WorkoutPageProps) {
                           <strong>{exercise.name}</strong>
                           <span>{exercise.equipment.length ? exercise.equipment.join(", ") : "Peso corporal"}</span>
                         </div>
-                        <span className="exercise-prescription">{getTargetLabel(item)}</span>
+                        <span className="exercise-prescription">{formatTarget(item, { compact: true })}</span>
                         {item.block === "strength" && (
                           <Dumbbell className="exercise-row-icon" size={16} aria-hidden="true" />
                         )}
@@ -151,20 +177,4 @@ export function WorkoutPage(props: WorkoutPageProps) {
       </section>
     </div>
   );
-}
-
-function getTargetLabel(item: (typeof mondayWorkout.exercises)[number]): string {
-  if (item.target.kind === "instruction") {
-    return item.target.note ?? "Calentamiento";
-  }
-  if (item.target.kind === "duration") {
-    return `${item.sets} × ${item.target.durationSeconds} s`;
-  }
-  const repetitions =
-    item.target.minimumRepetitions !== undefined &&
-    item.target.maximumRepetitions !== undefined
-      ? `${item.target.minimumRepetitions}–${item.target.maximumRepetitions}`
-      : item.target.repetitions;
-  const sides = item.target.perSide ? " / lado" : "";
-  return `${item.sets} × ${repetitions}${sides}`;
 }

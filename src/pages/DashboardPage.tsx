@@ -1,28 +1,43 @@
 import { ArrowRight, Check, Clock3, Dumbbell, Sparkles } from "lucide-react";
-import type { WorkoutSession } from "../types/training";
-import { mondayWorkout } from "../data/trainingPlan";
-import { formatShortDate, getMondayOfWeek, getNextMonday } from "../utils/format";
+import type { Workout, WorkoutSession } from "../types/training";
+import { workouts } from "../data/trainingPlan";
+import { formatShortDate } from "../utils/format";
+import {
+  getCompletedWorkoutIds,
+  getWorkoutDate,
+  type WorkoutStatus,
+} from "../utils/weekPlan";
 import type { AppPage } from "../components/AppShell";
 
 interface DashboardPageProps {
   sessions: WorkoutSession[];
-  activeSession: WorkoutSession | null;
+  suggestion: { workout: Workout; status: WorkoutStatus };
   onNavigate: (page: AppPage) => void;
+  onOpenWorkout: (workoutId: string) => void;
 }
+
+const heroKickers: Record<WorkoutStatus, string> = {
+  active: "SESIÓN EN CURSO",
+  today: "SESIÓN DE HOY",
+  missed: "SESIÓN PENDIENTE",
+  upcoming: "TU PRÓXIMA SESIÓN",
+  completed: "SEMANA COMPLETADA",
+};
 
 export function DashboardPage({
   sessions,
-  activeSession,
+  suggestion,
   onNavigate,
+  onOpenWorkout,
 }: DashboardPageProps) {
   const now = new Date();
-  const weekStart = getMondayOfWeek(now);
-  const completedThisWeek = sessions.filter(
-    (session) => new Date(session.startedAt) >= weekStart,
-  ).length;
-  const sessionIsActive = activeSession?.workoutId === mondayWorkout.id;
-  const nextSessionDate = getNextMonday(now);
-  if (!sessionIsActive && completedThisWeek > 0 && nextSessionDate.toDateString() === now.toDateString()) {
+  const completedIds = getCompletedWorkoutIds(sessions, now);
+  const completedThisWeek = workouts.filter(({ id }) => completedIds.has(id)).length;
+  const totalWorkouts = workouts.length;
+  const { workout: suggestedWorkout, status } = suggestion;
+  const sessionIsActive = status === "active";
+  const nextSessionDate = getWorkoutDate(suggestedWorkout, now);
+  if (status === "completed") {
     nextSessionDate.setDate(nextSessionDate.getDate() + 7);
   }
 
@@ -52,26 +67,24 @@ export function DashboardPage({
         <div className="hero-copy">
           <span className="hero-kicker">
             <span className="hero-kicker-dot" />
-            {sessionIsActive ? "SESIÓN EN CURSO" : "TU PRÓXIMA SESIÓN"}
+            {heroKickers[status]}
           </span>
-          <h2 id="next-session-title">{mondayWorkout.name}</h2>
-          <p>
-            Fuerza funcional y potencia para llegar a cada bola con más control.
-          </p>
+          <h2 id="next-session-title">{suggestedWorkout.name}</h2>
+          <p>{suggestedWorkout.description}</p>
           <div className="hero-meta">
             <span>
               <Clock3 size={15} aria-hidden="true" />
-              45–50 min
+              {suggestedWorkout.durationMinutes.minimum}–{suggestedWorkout.durationMinutes.maximum} min
             </span>
             <span>
               <Dumbbell size={15} aria-hidden="true" />
-              4 bloques
+              {suggestedWorkout.blocks.length} bloques
             </span>
           </div>
           <button
             className="button button-lime"
             type="button"
-            onClick={() => onNavigate("workout")}
+            onClick={() => onOpenWorkout(suggestedWorkout.id)}
           >
             {sessionIsActive ? "Continuar sesión" : "Ver sesión"}
             <ArrowRight size={17} aria-hidden="true" />
@@ -91,7 +104,7 @@ export function DashboardPage({
           </span>
           <div>
             <p className="stat-label">Esta semana</p>
-            <p className="stat-value">{completedThisWeek}<span> / 3</span></p>
+            <p className="stat-value">{completedThisWeek}<span> / {totalWorkouts}</span></p>
             <p className="stat-caption">sesiones completadas</p>
           </div>
           <div
@@ -99,10 +112,10 @@ export function DashboardPage({
             role="progressbar"
             aria-label="Sesiones complementarias completadas esta semana"
             aria-valuemin={0}
-            aria-valuemax={3}
-            aria-valuenow={Math.min(completedThisWeek, 3)}
+            aria-valuemax={totalWorkouts}
+            aria-valuenow={completedThisWeek}
           >
-            <span style={{ width: `${Math.min(completedThisWeek / 3, 1) * 100}%` }} />
+            <span style={{ width: `${(completedThisWeek / totalWorkouts) * 100}%` }} />
           </div>
         </article>
 
@@ -113,7 +126,9 @@ export function DashboardPage({
           <div>
             <p className="stat-label">Siguiente sesión</p>
             <p className="stat-date">{formatShortDate(nextSessionDate)}</p>
-            <p className="stat-caption">Fuerza y potencia</p>
+            <p className="stat-caption">
+              {status === "missed" ? `Pendiente · ${suggestedWorkout.name}` : suggestedWorkout.name}
+            </p>
           </div>
         </article>
 
@@ -172,11 +187,6 @@ export function DashboardPage({
         </div>
       </section>
 
-      {activeSession && !sessionIsActive && (
-        <div className="inline-notice" role="status">
-          Tienes otra sesión en curso. Continúala desde Entrenar antes de empezar otra.
-        </div>
-      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Circle, Clock3, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { exercises } from "../data/exercises";
+import { formatPrescription } from "../utils/prescription";
 import { ExerciseImage } from "./ExerciseImage";
 import { CountdownPanel, type CountdownController } from "./RestTimer";
 import type {
@@ -61,7 +62,7 @@ export function ExerciseCard({
               <ChevronDown size={16} aria-hidden="true" />
             </button>
           </h3>
-          {!isCollapsed && <p>{getPrescription(item)}</p>}
+          {!isCollapsed && <p>{formatPrescription(item)}</p>}
         </div>
         {!isCollapsed && <span className="exercise-set-count">
           {completedSets}/{item.sets}
@@ -174,29 +175,4 @@ export function ExerciseCard({
       </div>
     </article>
   );
-}
-
-function getPrescription(item: WorkoutExercise): string {
-  if (item.target.kind === "instruction") {
-    return item.target.note ?? "Calentamiento";
-  }
-  if (item.target.kind === "duration") {
-    return `${item.sets} × ${item.target.durationSeconds} segundos`;
-  }
-
-  const repetitions =
-    item.target.minimumRepetitions !== undefined &&
-    item.target.maximumRepetitions !== undefined
-      ? `${item.target.minimumRepetitions}–${item.target.maximumRepetitions}`
-      : item.target.repetitions;
-  const sideText = item.target.perSide ? " por lado" : "";
-  const restText =
-    item.restSeconds.maximum > 0
-      ? ` · Descanso ${
-          item.restSeconds.minimum === item.restSeconds.maximum
-            ? `${item.restSeconds.minimum} s`
-            : `${item.restSeconds.minimum}–${item.restSeconds.maximum} s`
-        }`
-      : "";
-  return `${item.sets} × ${repetitions}${sideText}${restText}`;
 }

@@ -784,6 +784,65 @@ h3 {
   font-size: 12px;
 }
 
+.workout-picker {
+  display: grid;
+  gap: 9px;
+}
+
+.workout-picker h2 {
+  margin: 0;
+}
+
+.workout-picker-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.workout-picker-option {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--forest);
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workout-picker-option:hover {
+  border-color: #b9c79a;
+}
+
+.workout-picker-option.is-selected {
+  border-color: var(--forest);
+  box-shadow: inset 0 0 0 1px var(--forest);
+  background: #fefff9;
+}
+
+.workout-picker-day {
+  color: #647168;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.workout-picker-option strong {
+  font-size: 13px;
+}
+
+.workout-picker-status {
+  padding: 3px 7px;
+  border-radius: 20px;
+  color: #46602a;
+  background: #f1f5db;
+  font-size: 9px;
+  font-weight: 600;
+}
+
 .plan-week-label {
   padding: 8px 10px;
   border: 1px solid var(--line);

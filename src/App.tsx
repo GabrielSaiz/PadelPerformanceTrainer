@@ -7,9 +7,12 @@ import { PlanPage } from "./pages/PlanPage";
 import { WorkoutPage } from "./pages/WorkoutPage";
 import { ExercisesPage } from "./pages/ExercisesPage";
 import { useTrainingSession } from "./hooks/useTrainingSession";
+import { workouts } from "./data/trainingPlan";
+import { getSuggestedWorkout } from "./utils/weekPlan";
 
 export default function App() {
   const [activePage, setActivePage] = useState<AppPage>("home");
+  const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
   const {
     state,
     error,
@@ -39,6 +42,19 @@ export default function App() {
     );
   }
 
+  const suggestion = getSuggestedWorkout({
+    now: new Date(),
+    sessions: state.sessions,
+    activeSession: state.activeSession,
+  });
+  const selectedWorkout =
+    workouts.find(({ id }) => id === selectedWorkoutId) ?? suggestion.workout;
+
+  function openWorkout(workoutId: string) {
+    setSelectedWorkoutId(workoutId);
+    setActivePage("workout");
+  }
+
   return (
     <AppShell activePage={activePage} onNavigate={setActivePage}>
       {error && (
@@ -53,26 +69,32 @@ export default function App() {
       {activePage === "home" && (
         <DashboardPage
           sessions={state.sessions}
-          activeSession={state.activeSession}
+          suggestion={suggestion}
           onNavigate={setActivePage}
+          onOpenWorkout={openWorkout}
         />
       )}
       {activePage === "plan" && (
         <PlanPage
           sessions={state.sessions}
           activeSession={state.activeSession}
-          onNavigate={setActivePage}
+          onOpenWorkout={openWorkout}
         />
       )}
       {activePage === "workout" && (
         <WorkoutPage
+          workout={selectedWorkout}
+          sessions={state.sessions}
           activeSession={state.activeSession}
-          onStart={() => startWorkout("monday-strength-power")}
+          onSelectWorkout={setSelectedWorkoutId}
+          onStart={startWorkout}
           onToggleSet={toggleSet}
           onUpdateExercise={updateExerciseProgress}
           onUpdateNotes={updateSessionNotes}
-          onFinish={finishWorkout}
-          completedSessions={state.sessions.length}
+          onFinish={() => {
+            finishWorkout();
+            setSelectedWorkoutId(null);
+          }}
         />
       )}
       {activePage === "history" && <HistoryPage sessions={state.sessions} onImport={importHistory} />}
