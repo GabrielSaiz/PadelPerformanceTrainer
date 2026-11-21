@@ -92,17 +92,17 @@ describe("ExerciseCard folding", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Señales aleatorias · verde derecha · rojo izquierda",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Empezar · 15 s" }));
+    fireEvent.click(screen.getByRole("button", { name: "Empezar · 30 s" }));
     const cue = () => screen.getByRole("status", { name: /Señal/ });
-    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha");
+    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha (1)");
 
     act(() => vi.advanceTimersByTime(500));
     fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
-    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha, pausada");
+    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha (1), pausada");
     act(() => vi.advanceTimersByTime(5000));
-    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha, pausada");
+    expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha (1), pausada");
 
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
-    expect(cue()).toHaveAttribute("aria-label", "Señal rojo: izquierda");
+    expect(cue()).toHaveAttribute("aria-label", "Señal rojo: izquierda (2)");
   });
 });

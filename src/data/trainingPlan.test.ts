@@ -71,7 +71,7 @@ describe("Wednesday and Thursday workouts", () => {
     expect(wednesdayWorkout.durationMinutes).toEqual({ minimum: 35, maximum: 40 });
     expect(summary(wednesdayWorkout)).toEqual([
       "agility-ladder:3x20s:rest45-60", "quick-lateral-steps:3x15s:rest45-60", "lateral-movement-return:3x20s:rest45-60",
-      "split-step-lateral-start:3x5/side:rest45-60", "drop-catch-tennis-ball:3x6:rest45-60", "visual-cue-left-right:4x15s:rest45-60",
+      "split-step-lateral-start:3x5/side:rest45-60", "drop-catch-tennis-ball:3x6:rest45-60", "visual-cue-left-right:4x30s:rest45-60",
       "auditory-cue-movement:3x5:rest45-60", "irregular-ball-reaction:3x20s:rest45-60", "lateral-movement-short:3x20s:rest45-60",
       "advance-brake-retreat:3x20s:rest45-60", "diagonal-movement-recovery:3x4:rest45-60",
     ]);

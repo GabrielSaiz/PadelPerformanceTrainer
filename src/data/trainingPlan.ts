@@ -158,7 +158,7 @@ export const wednesdayWorkout: Workout = {
     { exerciseId: "lateral-movement-return", block: "footwork", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },
     { exerciseId: "split-step-lateral-start", block: "footwork", sets: 3, target: { kind: "repetitions", repetitions: 5, perSide: true }, restSeconds: agilityRest },
     { exerciseId: "drop-catch-tennis-ball", block: "reaction", sets: 3, target: { kind: "repetitions", repetitions: 6 }, restSeconds: agilityRest },
-    { exerciseId: "visual-cue-left-right", block: "reaction", sets: 4, target: { kind: "duration", durationSeconds: 15 }, restSeconds: agilityRest },
+    { exerciseId: "visual-cue-left-right", block: "reaction", sets: 4, target: { kind: "duration", durationSeconds: 30 }, restSeconds: agilityRest },
     { exerciseId: "auditory-cue-movement", block: "reaction", sets: 3, target: { kind: "repetitions", repetitions: 5 }, restSeconds: agilityRest },
     { exerciseId: "irregular-ball-reaction", block: "reaction", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },
     { exerciseId: "lateral-movement-short", block: "padel-movement", sets: 3, target: { kind: "duration", durationSeconds: 20 }, restSeconds: agilityRest },

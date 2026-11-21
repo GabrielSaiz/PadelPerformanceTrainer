@@ -1560,6 +1560,27 @@ h3 {
   text-align: center;
 }
 
+.visual-cue-signal {
+  animation: visual-cue-pulse 420ms ease-out;
+}
+
+@keyframes visual-cue-pulse {
+  0% {
+    filter: brightness(0.9);
+    transform: scale(0.97);
+  }
+
+  55% {
+    filter: brightness(1.12);
+    transform: scale(1.015);
+  }
+
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+
 .visual-cue-ready {
   min-height: 44px;
   color: #536057;
@@ -1597,6 +1618,14 @@ h3 {
   font-family: var(--mono);
   font-size: 10px;
   text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-cue-signal {
+    animation: none;
+    outline: 3px solid currentColor;
+    outline-offset: -3px;
+  }
 }
 
 .countdown-actions {

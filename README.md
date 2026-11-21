@@ -60,4 +60,4 @@ La sección **Ejercicios** permite consultar el catálogo completo, buscar por n
 
 La sesión del jueves incluye descansos automáticos de 30–45 s entre series de activación y core. La movilidad final no lleva descanso entre series.
 
-En **Señal visual izquierda/derecha**, pulsa **Empezar** para iniciar la cuenta atrás de 15 segundos: aparecen señales aleatorias a intervalos variables, verde para desplazarse a la derecha y rojo para ir a la izquierda. Las señales se detienen al pausar y continúan con una nueva señal al reanudar.
+En **Señal visual izquierda/derecha**, cada serie dura 30 segundos. Pulsa **Empezar** para iniciar la cuenta atrás: aparecen señales aleatorias a intervalos variables, verde para desplazarse a la derecha y rojo para ir a la izquierda. Las señales se detienen al pausar y continúan con una nueva señal al reanudar.
