@@ -1620,6 +1620,22 @@ h3 {
   text-transform: uppercase;
 }
 
+.auditory-cue {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: #425329;
+  background: #f9fbe9;
+  font-size: 12px;
+}
+
+.auditory-cue p {
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .visual-cue-signal {
     animation: none;

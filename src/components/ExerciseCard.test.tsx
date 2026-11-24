@@ -89,6 +89,7 @@ describe("ExerciseCard folding", () => {
     )!;
     render(<Card exerciseItem={visualSignal} />);
 
+    expect(screen.getByText("Las señales aparecen automáticamente a intervalos aleatorios de 1,2 a 2,2 segundos.")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
       "Señales aleatorias · verde derecha · rojo izquierda",
     );
@@ -104,5 +105,27 @@ describe("ExerciseCard folding", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect(cue()).toHaveAttribute("aria-label", "Señal rojo: izquierda (2)");
+  });
+
+  it("stops a pending auditory cue when marking a set starts its rest", async () => {
+    vi.useFakeTimers();
+    const play = vi.fn();
+    class FakeAudioContext {
+      state = "running";
+      close = vi.fn().mockResolvedValue(undefined);
+      createOscillator = play;
+    }
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const auditorySignal = wednesdayWorkout.exercises.find(
+      ({ exerciseId }) => exerciseId === "auditory-cue-movement",
+    )!;
+    render(<Card exerciseItem={auditorySignal} />);
+    expect(screen.getByText("Confirma cuando estés preparado: la siguiente señal sonará tras una espera aleatoria de 1,2 a 2,2 segundos.")).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Empezar señales" })));
+    fireEvent.click(screen.getByRole("button", { name: "Serie 1 Marcar" }));
+    act(() => vi.advanceTimersByTime(5000));
+    expect(play).not.toHaveBeenCalled();
+    expect(screen.getByRole("group", { name: "Descanso: Señal auditiva y desplazamiento" })).toBeVisible();
+    vi.unstubAllGlobals();
   });
 });

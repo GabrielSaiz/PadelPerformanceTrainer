@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { exercises } from "../data/exercises";
 import { formatPrescription } from "../utils/prescription";
 import { ExerciseImage } from "./ExerciseImage";
+import { AuditoryCue } from "./AuditoryCue";
 import { CountdownPanel, type CountdownController } from "./RestTimer";
 import { VisualCue } from "./VisualCue";
 import type {
@@ -45,6 +46,11 @@ export function ExerciseCard({
 
   const completedSets = progress.completedSets.filter(Boolean).length;
   const durationSeconds = item.target.kind === "duration" ? item.target.durationSeconds : undefined;
+  const auditoryRepetitions = item.target.kind === "repetitions" ? item.target.repetitions : undefined;
+  if (item.exerciseId === "auditory-cue-movement" &&
+      (auditoryRepetitions === undefined || !Number.isInteger(auditoryRepetitions) || auditoryRepetitions < 1)) {
+    throw new Error("Auditory cue requires a positive number of repetitions.");
+  }
   const exerciseCountdown =
     timer.countdown?.kind === "exercise" && timer.countdown.exerciseId === item.exerciseId
       ? timer.countdown
@@ -99,6 +105,11 @@ export function ExerciseCard({
           paused={exerciseCountdown?.status === "paused"}
           visible={exerciseCountdown !== null && exerciseCountdown.status !== "finished"}
         />
+      )}
+      {item.exerciseId === "auditory-cue-movement" && auditoryRepetitions !== undefined && !isCollapsed && (
+        timer.countdown === null
+          ? <AuditoryCue key={progress.completedSets.join(",")} repetitions={auditoryRepetitions} />
+          : <p>Continúa o cancela el cronómetro antes de iniciar las señales sonoras.</p>
       )}
       {item.block === "strength" && (
         <label className="load-input">
