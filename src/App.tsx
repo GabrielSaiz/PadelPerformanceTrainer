@@ -6,6 +6,8 @@ import { HistoryPage } from "./pages/HistoryPage";
 import { PlanPage } from "./pages/PlanPage";
 import { WorkoutPage } from "./pages/WorkoutPage";
 import { ExercisesPage } from "./pages/ExercisesPage";
+import { MobilityPage } from "./pages/MobilityPage";
+import { createMobilitySession } from "./types/mobility";
 import { useTrainingSession } from "./hooks/useTrainingSession";
 import { workouts } from "./data/trainingPlan";
 import { getSuggestedWorkout } from "./utils/weekPlan";
@@ -13,6 +15,7 @@ import { getSuggestedWorkout } from "./utils/weekPlan";
 export default function App() {
   const [activePage, setActivePage] = useState<AppPage>("home");
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
+  const [mobilitySession, setMobilitySession] = useState(createMobilitySession);
   const {
     state,
     error,
@@ -99,6 +102,7 @@ export default function App() {
       )}
       {activePage === "history" && <HistoryPage sessions={state.sessions} onImport={importHistory} />}
       {activePage === "exercises" && <ExercisesPage />}
+      {activePage === "mobility" && <MobilityPage session={mobilitySession} onChange={setMobilitySession} />}
     </AppShell>
   );
 }

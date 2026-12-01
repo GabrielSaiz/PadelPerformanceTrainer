@@ -4,18 +4,20 @@ import {
   ChartNoAxesCombined,
   House,
   PersonStanding,
+  StretchHorizontal,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-export type AppPage = "home" | "plan" | "workout" | "exercises" | "history";
+export type AppPage = "home" | "plan" | "workout" | "exercises" | "mobility" | "history";
 
 const navigation: { id: AppPage; label: string; icon: LucideIcon }[] = [
   { id: "home", label: "Inicio", icon: House },
   { id: "plan", label: "Semana", icon: CalendarDays },
   { id: "workout", label: "Entrenar", icon: PersonStanding },
   { id: "exercises", label: "Ejercicios", icon: BookOpen },
+  { id: "mobility", label: "Movilidad", icon: StretchHorizontal },
   { id: "history", label: "Historial", icon: ChartNoAxesCombined },
 ];
 

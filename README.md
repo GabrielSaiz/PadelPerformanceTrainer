@@ -42,6 +42,20 @@ Los datos de cada dispositivo son independientes: usa **Exportar/Importar histor
 
 ## Datos y funcionamiento
 
+### Movilidad
+
+**Movilidad** tiene su propia entrada en la navegación, independiente del plan semanal, con cinco rutinas que puedes iniciar por separado: **Activación general** (5 ejercicios), **Movilidad torácica y escapular** (3), **Movilidad de cadera** (7), **Cadena posterior y movilidad general** (5) y **Movilidad lumbar** (4, unos 6 minutos). No hay una opción de rutina general completa. Las duraciones son estimaciones, incluyen cambios de posición y no imponen un límite a las repeticiones.
+
+Puedes consultar la técnica antes de pulsar **Empezar rutina**. Cada ejercicio incluye posición inicial, objetivo, respiración, errores habituales y adaptaciones. Los ejercicios por lado tienen dos series, una para cada lado; en movimientos alternos, se cuentan las repeticiones hacia cada lado. Las inclinaciones en paloma combinan 10 repeticiones y 30 segundos de estiramiento en cada lado.
+
+Los ejercicios por tiempo tienen un temporizador por serie, con pausa, continuación, reinicio y cancelación. Las series se marcan manualmente y no generan descansos automáticos. Solo hay un temporizador de movilidad: iniciar otro sustituye al anterior. Salir de la sección o cambiar de rutina cancela el temporizador sin borrar las marcas. **Reiniciar rutina** borra únicamente las marcas de la rutina seleccionada.
+
+El progreso de cada rutina se conserva solo en memoria al navegar por la app y se pierde al recargar o cerrar. No se guarda en LocalStorage, no modifica una sesión de entrenamiento en curso ni se añade al historial o a las exportaciones.
+
+Las fichas están en `src/data/mobilityExercises.ts` y reutilizan el modelo `Exercise` con metadatos de movilidad. Las dosis, categorías y estimaciones están en `src/data/mobilityRoutines.ts`, reutilizando `WorkoutExercise` y `WorkoutBlock`. No forman parte de los entrenamientos semanales. Para incorporar una ilustración, añade `public/images/exercises/<identificador>.webp` usando el `imageFileName` de la ficha (por ejemplo, `mobility_90_90_hip_switch.webp`) y recompila. Hasta entonces se muestra **Ilustración pendiente**, sin solicitar una imagen inexistente.
+
+### Entrenamiento e historial
+
 Las sesiones activas, cargas, notas e historial se guardan en LocalStorage en el navegador actual. No se sincronizan entre dispositivos. El plan deportivo está separado de los componentes en `src/data/`.
 
 Cualquier sesión puede hacerse cualquier día: si el lunes no pudiste entrenar, puedes hacerlo el martes, o saltarla y hacer la del miércoles. **Entrenar** muestra un selector con las tres sesiones y su estado (Hoy, Pendiente, Completada, En curso). Por defecto propone la sesión en curso; si no hay ninguna, la de hoy si está pendiente; después, la primera pendiente de la semana. **Semana** permite abrir cualquiera de ellas. Una sesión cuenta como completada si se ha registrado desde el lunes de la semana actual, sea cual sea el día. Solo puede haber una sesión en curso: hay que finalizarla antes de empezar otra.

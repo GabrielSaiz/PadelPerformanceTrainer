@@ -162,7 +162,7 @@
 }
 
 body {
-  min-width: 320px;
+  min-width: min(320px, 100%);
   min-height: 100vh;
   margin: 0;
   background: var(--canvas);
@@ -1547,6 +1547,75 @@ h3 {
   font-weight: 700;
 }
 
+.mobility-intro {
+  padding: 20px;
+}
+
+.mobility-intro h2,
+.mobility-exercise h3 {
+  margin: 0;
+}
+
+.mobility-intro p,
+.mobility-exercise > p,
+.mobility-details,
+.mobility-exercise details {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mobility-block,
+.mobility-series,
+.mobility-series-item {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobility-page .workout-picker-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mobility-exercise {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mobility-exercise h3 {
+  font-size: 17px;
+}
+
+.mobility-details dt {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.mobility-details dd {
+  margin: 4px 0 0;
+}
+
+.mobility-exercise h4 {
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+
+.mobility-help {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.mobility-help summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.mobility-exercise .set-toggle,
+.mobility-exercise .countdown-start {
+  min-height: 44px;
+  white-space: normal;
+}
+
 .visual-cue {
   display: grid;
   min-height: 132px;
@@ -2134,7 +2203,7 @@ h3 {
 
   .bottom-navigation > div {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 3px;
   }
 
