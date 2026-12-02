@@ -4,12 +4,12 @@ import { mobilityRoutines } from "./mobilityRoutines";
 import { workouts } from "./trainingPlan";
 
 describe("mobility catalog", () => {
-  it("defines 24 complete exercises with unique image references", () => {
+  it("defines 24 complete exercises with concise three-line movement schematics", () => {
     expect(mobilityExercises).toHaveLength(24);
     expect(new Set(mobilityExercises.map(({ id }) => id)).size).toBe(24);
-    expect(new Set(mobilityExercises.map(({ imageFileName }) => imageFileName)).size).toBe(24);
     for (const exercise of mobilityExercises) {
-      expect(exercise.imageFileName).toBe(`${exercise.id}.webp`);
+      expect(exercise.mobility.schematic).toHaveLength(3);
+      expect(exercise.mobility.schematic.every((line) => line.length <= 32 && line.trim().length > 0)).toBe(true);
       for (const field of [exercise.name, exercise.capacity, exercise.mobility.bodyArea]) {
         expect(field.trim().length).toBeGreaterThan(0);
       }

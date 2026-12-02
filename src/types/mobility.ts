@@ -13,6 +13,7 @@ export interface MobilityExercise extends Exercise {
     commonMistakes: string[];
     techniqueTips: string[];
     tags: string[];
+    schematic: [string, string, string];
   };
 }
 

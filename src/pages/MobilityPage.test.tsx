@@ -16,14 +16,19 @@ describe("MobilityPage", () => {
     vi.useRealTimers();
   });
 
-  it("offers five independent previews without a combined routine or broken image requests", async () => {
+  it("shows a concise three-line schematic instead of generated illustrations", async () => {
     const user = userEvent.setup();
     render(<Page />);
     expect(screen.getAllByRole("article")).toHaveLength(5);
     const picker = screen.getByRole("region", { name: "Elegir rutina de movilidad" });
     expect(within(picker).getAllByRole("button")).toHaveLength(5);
     expect(within(picker).queryByRole("button", { name: /^Movilidad general/ })).not.toBeInTheDocument();
-    expect(screen.getAllByText("Ilustración pendiente")).toHaveLength(5);
+    for (const article of screen.getAllByRole("article")) {
+      const title = within(article).getByRole("heading", { level: 3 }).textContent;
+      const schematic = within(article).getByRole("list", { name: `Esquema de ${title}` });
+      expect(within(schematic).getAllByRole("listitem")).toHaveLength(3);
+      expect(within(article).queryByRole("img")).not.toBeInTheDocument();
+    }
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Marcar/ })).not.toBeInTheDocument();
     await user.click(screen.getAllByText("Técnica y seguridad", { selector: "summary" })[0]);

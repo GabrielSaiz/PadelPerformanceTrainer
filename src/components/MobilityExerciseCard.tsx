@@ -1,11 +1,6 @@
 import { Check, Circle, Clock3 } from "lucide-react";
-import { ExerciseImage } from "./ExerciseImage";
 import { CountdownPanel, type CountdownController } from "./RestTimer";
 import type { MobilityExercise, MobilityRoutineExercise } from "../types/mobility";
-
-const suppliedImages = import.meta.glob("/public/images/exercises/mobility_*.webp", {
-  eager: true, query: "?url", import: "default",
-});
 
 export function MobilityExerciseCard({ exercise, item, completedSets, started, timer, onToggleSet }: {
   exercise: MobilityExercise;
@@ -19,7 +14,6 @@ export function MobilityExerciseCard({ exercise, item, completedSets, started, t
   const { target } = item;
   const seconds = target.kind === "duration" ? target.durationSeconds : item.holdSeconds;
   const isComplete = completedSets.filter(Boolean).length === item.sets;
-  const hasImage = `/public/images/exercises/${exercise.imageFileName}` in suppliedImages;
   const dose = target.note ?? (target.kind === "duration"
     ? `${target.durationSeconds} segundos${target.perSide ? " por lado" : " en total"}`
     : `${target.repetitions} repeticiones${target.perSide ? " por lado" : ""}`);
@@ -35,9 +29,9 @@ export function MobilityExerciseCard({ exercise, item, completedSets, started, t
         {started && <span className="exercise-set-count">{completedSets.filter(Boolean).length}/{item.sets}</span>}
       </div>
       <p>{exercise.description}</p>
-      {hasImage
-        ? <ExerciseImage key={exercise.imageFileName} exercise={exercise} />
-        : <p className="exercise-catalog-no-image">Ilustración pendiente</p>}
+      <ol className="mobility-schematic" aria-label={`Esquema de ${exercise.name}`}>
+        {mobility.schematic.map((line) => <li key={line}>{line}</li>)}
+      </ol>
       {started && (
         <div className="mobility-series" role="group" aria-label={`Series de ${exercise.name}`}>
           {Array.from({ length: item.sets }, (_, index) => {

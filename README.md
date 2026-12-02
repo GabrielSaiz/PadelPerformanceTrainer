@@ -52,7 +52,7 @@ Los ejercicios por tiempo tienen un temporizador por serie, con pausa, continuac
 
 El progreso de cada rutina se conserva solo en memoria al navegar por la app y se pierde al recargar o cerrar. No se guarda en LocalStorage, no modifica una sesión de entrenamiento en curso ni se añade al historial o a las exportaciones.
 
-Las fichas están en `src/data/mobilityExercises.ts` y reutilizan el modelo `Exercise` con metadatos de movilidad. Las dosis, categorías y estimaciones están en `src/data/mobilityRoutines.ts`, reutilizando `WorkoutExercise` y `WorkoutBlock`. No forman parte de los entrenamientos semanales. Para incorporar una ilustración, añade `public/images/exercises/<identificador>.webp` usando el `imageFileName` de la ficha (por ejemplo, `mobility_90_90_hip_switch.webp`) y recompila. Hasta entonces se muestra **Ilustración pendiente**, sin solicitar una imagen inexistente.
+Las fichas están en `src/data/mobilityExercises.ts` y reutilizan el modelo `Exercise` con metadatos de movilidad. Cada ejercicio incluye un esquema textual breve de tres pasos en lugar de una ilustración. Las dosis, categorías y estimaciones están en `src/data/mobilityRoutines.ts`, reutilizando `WorkoutExercise` y `WorkoutBlock`. No forman parte de los entrenamientos semanales.
 
 ### Entrenamiento e historial
 
