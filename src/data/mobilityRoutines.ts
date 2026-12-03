@@ -49,9 +49,20 @@ export const mobilityRoutines: MobilityRoutine[] = [
       repetitions("mobility_90_90_forward_lean", "hip", 8, 90, true),
       repetitions("mobility_adductor_rock_back", "hip", 8, 90, true),
       repetitions("mobility_seated_hip_internal_rotation", "hip", 8, 90, true),
-      duration("mobility_half_kneeling_hip_flexor_stretch", "hip", 30, true),
       repetitions("mobility_90_90_external_rotation", "hip", 8, 90, true),
       repetitions("mobility_supine_windshield_wipers", "hip", 8, 90, true),
+      duration("mobility_half_kneeling_hip_flexor_stretch", "hip", 30, true),
+    ],
+  },
+  {
+    id: "lumbar", name: "Movilidad lumbar",
+    description: "Cuatro ejercicios de movilidad y activación. Unos 6 minutos orientativos, sin límite automático.",
+    blocks: [{ id: "lumbar", title: "Movilidad y control lumbar", note: "Recorridos cómodos y cambios de lado sin prisa" }],
+    exercises: [
+      { ...duration("mobility_lumbar_quadruped_hip_rotations", "lumbar", 60), estimatedSeconds: 60 },
+      repetitions("mobility_lumbar_supine_spinal_twist", "lumbar", 8, 100, true),
+      repetitions("mobility_lumbar_figure_four_glute_bridge", "lumbar", 8, 100, true),
+      repetitions("mobility_lumbar_prone_leg_crossover", "lumbar", 8, 100, true),
     ],
   },
   {
@@ -64,17 +75,6 @@ export const mobilityRoutines: MobilityRoutine[] = [
       repetitions("mobility_rocking_back", "posterior", 8, 50),
       duration("mobility_modified_child_pose", "posterior", 30),
       { ...repetitions("mobility_pigeon_lean", "posterior", 10, 160, true), holdSeconds: 30 },
-    ],
-  },
-  {
-    id: "lumbar", name: "Movilidad lumbar",
-    description: "Cuatro ejercicios de movilidad y activación. Unos 6 minutos orientativos, sin límite automático.",
-    blocks: [{ id: "lumbar", title: "Movilidad y control lumbar", note: "Recorridos cómodos y cambios de lado sin prisa" }],
-    exercises: [
-      { ...duration("mobility_lumbar_quadruped_hip_rotations", "lumbar", 60), estimatedSeconds: 60 },
-      repetitions("mobility_lumbar_supine_spinal_twist", "lumbar", 8, 100, true),
-      repetitions("mobility_lumbar_figure_four_glute_bridge", "lumbar", 8, 100, true),
-      repetitions("mobility_lumbar_prone_leg_crossover", "lumbar", 8, 100, true),
     ],
   },
 ];

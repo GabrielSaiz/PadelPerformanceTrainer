@@ -26,8 +26,10 @@ describe("mobility catalog", () => {
   });
 
   it("offers five independent routines outside the weekly plan without a combined general routine", () => {
-    expect(mobilityRoutines.map(({ id }) => id)).toEqual(["activation", "thoracic", "hip", "posterior", "lumbar"]);
-    expect(mobilityRoutines.map(({ exercises }) => exercises.length)).toEqual([5, 3, 7, 5, 4]);
+    expect(mobilityRoutines.map(({ id }) => id)).toEqual(["activation", "thoracic", "hip", "lumbar", "posterior"]);
+    expect(mobilityRoutines.map(({ exercises }) => exercises.length)).toEqual([5, 3, 7, 4, 5]);
+    expect(mobilityRoutines.find(({ id }) => id === "hip")!.exercises.at(-1)?.exerciseId)
+      .toBe("mobility_half_kneeling_hip_flexor_stretch");
     expect(mobilityRoutines.every(({ blocks }) => blocks.length === 1)).toBe(true);
     expect(mobilityRoutines.find(({ id }) => id === "lumbar")!.exercises.reduce((total, item) => total + item.estimatedSeconds, 0)).toBe(360);
     const ids = mobilityRoutines.flatMap(({ exercises }) => exercises.map(({ exerciseId }) => exerciseId));

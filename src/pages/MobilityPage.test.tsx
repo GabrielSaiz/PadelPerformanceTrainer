@@ -16,6 +16,19 @@ describe("MobilityPage", () => {
     vi.useRealTimers();
   });
 
+  it("shows lumbar before posterior and the hip flexor stretch last", () => {
+    render(<Page />);
+    const picker = screen.getByRole("region", { name: "Elegir rutina de movilidad" });
+    const names = within(picker).getAllByRole("button").map((button) => within(button).getByRole("strong").textContent);
+    expect(names).toEqual([
+      "Activación general", "Movilidad torácica y escapular", "Movilidad de cadera",
+      "Movilidad lumbar", "Cadena posterior y movilidad general",
+    ]);
+    fireEvent.click(within(picker).getByRole("button", { name: /Movilidad de cadera/ }));
+    const headings = screen.getAllByRole("article").map((article) => within(article).getByRole("heading", { level: 3 }).textContent);
+    expect(headings[headings.length - 1]).toBe("Estiramiento de flexor de cadera en media rodilla");
+  });
+
   it("shows a concise three-line schematic instead of generated illustrations", async () => {
     const user = userEvent.setup();
     render(<Page />);
