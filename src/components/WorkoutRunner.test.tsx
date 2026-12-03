@@ -59,6 +59,8 @@ describe("workout countdown integration", () => {
     const start = within(plank).getByRole("button", { name: "Empezar · 30 s" });
     expect(image.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(within(plank).getByRole("button", { name: "Empezar · 30 s" }));
+    expect(within(plank).getByRole("timer")).toHaveTextContent("00:05");
+    act(() => vi.advanceTimersByTime(5000));
     expect(within(plank).getByRole("timer")).toHaveTextContent("00:30");
     expect(image.compareDocumentPosition(within(plank).getByRole("timer")) & Node.DOCUMENT_POSITION_FOLLOWING)
       .toBeTruthy();

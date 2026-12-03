@@ -101,9 +101,9 @@ export function ExerciseCard({
       )}
       {item.exerciseId === "visual-cue-left-right" && (
         <VisualCue
-          active={exerciseCountdown?.status === "running"}
+          active={exerciseCountdown?.status === "running" && exerciseCountdown.phase === "exercise"}
           paused={exerciseCountdown?.status === "paused"}
-          visible={exerciseCountdown !== null && exerciseCountdown.status !== "finished"}
+          visible={exerciseCountdown?.phase === "exercise" && exerciseCountdown.status !== "finished"}
         />
       )}
       {item.exerciseId === "auditory-cue-movement" && auditoryRepetitions !== undefined && !isCollapsed && (

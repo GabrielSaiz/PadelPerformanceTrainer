@@ -95,6 +95,10 @@ describe("ExerciseCard folding", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Empezar · 30 s" }));
     const cue = () => screen.getByRole("status", { name: /Señal/ });
+    expect(screen.queryByRole("status", { name: /Señal/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("timer")).toHaveTextContent("00:05");
+
+    act(() => vi.advanceTimersByTime(5000));
     expect(cue()).toHaveAttribute("aria-label", "Señal verde: derecha (1)");
 
     act(() => vi.advanceTimersByTime(500));

@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CountdownPanel, useCountdown } from "./RestTimer";
 
+const playBeep = vi.fn();
+
 function TimerExample() {
   const timer = useCountdown();
   return (
@@ -17,25 +19,101 @@ describe("countdown", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-14T10:00:00.000Z"));
+    class FakeAudioContext {
+      state = "running";
+      currentTime = 0;
+      destination = {};
+      close = vi.fn().mockResolvedValue(undefined);
+      resume = vi.fn().mockResolvedValue(undefined);
+      createOscillator() {
+        return { frequency: { value: 0 }, connect: vi.fn(), start: playBeep, stop: vi.fn() };
+      }
+      createGain() {
+        return {
+          gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+          connect: vi.fn(),
+        };
+      }
+    }
+    playBeep.mockClear();
+    vi.stubGlobal("AudioContext", FakeAudioContext);
   });
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("adds five seconds of preparation and beeps when the timed exercise starts and ends", () => {
+    render(<TimerExample />);
+    fireEvent.click(screen.getByText("Start exercise"));
+
+    expect(screen.getByRole("timer")).toHaveTextContent("00:05");
+    expect(screen.getByRole("status")).toHaveTextContent("Prepárate");
+    expect(playBeep).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByRole("timer")).toHaveTextContent("00:03");
+    expect(screen.getByRole("status")).toHaveTextContent("Ejercicio en curso");
+    expect(playBeep).toHaveBeenCalledTimes(1);
+
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByRole("timer")).toHaveTextContent("00:00");
+    expect(screen.getByRole("status")).toHaveTextContent("Ejercicio completado");
+    expect(playBeep).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not add preparation or sounds to automatic rest timers", () => {
+    render(<TimerExample />);
+    fireEvent.click(screen.getByText("Start rest"));
+
+    expect(screen.getByRole("timer")).toHaveTextContent("00:02");
+    expect(screen.getByRole("status")).toHaveTextContent("Descanso en curso");
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByRole("status")).toHaveTextContent("Descanso completado");
+    expect(playBeep).not.toHaveBeenCalled();
+  });
+
+  it("reports unavailable audio without stopping the exercise timer", () => {
+    vi.stubGlobal("AudioContext", undefined);
+    render(<TimerExample />);
+    fireEvent.click(screen.getByText("Start exercise"));
+
+    expect(screen.getByRole("timer")).toHaveTextContent("00:05");
+    expect(screen.getByRole("alert")).toHaveTextContent("No se pudo activar el sonido");
+  });
+
+  it("restarts a timed exercise with a fresh preparation period", () => {
+    render(<TimerExample />);
+    fireEvent.click(screen.getByText("Start exercise"));
+    act(() => vi.advanceTimersByTime(2000));
+    fireEvent.click(screen.getByRole("button", { name: "Reiniciar" }));
+
+    expect(screen.getByRole("timer")).toHaveTextContent("00:05");
+    expect(screen.getByRole("status")).toHaveTextContent("Prepárate");
+    expect(playBeep).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByRole("timer")).toHaveTextContent("00:03");
+    expect(playBeep).toHaveBeenCalledTimes(1);
   });
 
   it("counts down, pauses accurately, resumes and reports completion", () => {
     render(<TimerExample />);
     fireEvent.click(screen.getByText("Start exercise"));
     expect(screen.getByRole("group", { name: "Ejercicio: Plancha" })).toBeVisible();
-    expect(screen.getByRole("timer")).toHaveTextContent("00:03");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:05");
     act(() => vi.advanceTimersByTime(1100));
     fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
     expect(screen.getByRole("status")).toHaveTextContent("Ejercicio pausado");
-    expect(screen.getByRole("timer")).toHaveTextContent("00:02");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:04");
     act(() => vi.advanceTimersByTime(10000));
-    expect(screen.getByRole("timer")).toHaveTextContent("00:02");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:04");
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
-    act(() => vi.advanceTimersByTime(2000));
+    act(() => vi.advanceTimersByTime(4100));
+    expect(screen.getByRole("timer")).toHaveTextContent("00:03");
+    expect(screen.getByRole("status")).toHaveTextContent("Ejercicio en curso");
+    act(() => vi.advanceTimersByTime(3000));
     expect(screen.getByRole("status")).toHaveTextContent("Ejercicio completado");
     expect(screen.getByRole("timer")).toHaveTextContent("00:00");
   });
@@ -84,7 +162,7 @@ describe("countdown", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("Start exercise"));
-    expect(screen.getByRole("timer")).toHaveTextContent("00:03");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:05");
   });
 
   it("replaces a running or paused countdown when another starts", () => {
@@ -95,8 +173,8 @@ describe("countdown", () => {
     expect(screen.getByRole("timer")).toHaveTextContent("00:02");
     expect(screen.getByRole("status")).toHaveTextContent("Descanso en curso");
     fireEvent.click(screen.getByText("Start exercise"));
-    expect(screen.getByRole("timer")).toHaveTextContent("00:03");
-    expect(screen.getByRole("status")).toHaveTextContent("Ejercicio en curso");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:05");
+    expect(screen.getByRole("status")).toHaveTextContent("Prepárate");
   });
 
   it("uses elapsed wall time after the page was suspended", () => {
