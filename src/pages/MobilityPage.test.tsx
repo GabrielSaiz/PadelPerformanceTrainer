@@ -47,6 +47,26 @@ describe("MobilityPage", () => {
     expect(screen.getByText("Duración estimada: 6 min.")).toBeVisible();
   });
 
+  it("keeps the prescribed dose prominent before and during a routine", () => {
+    render(<Page />);
+    const tilts = screen.getByRole("heading", { name: "Basculaciones pélvicas tumbado" }).closest("article")!;
+    const circles = screen.getByRole("heading", { name: "Círculos de hombros" }).closest("article")!;
+    const breathing = screen.getByRole("heading", { name: "Respiración diafragmática" }).closest("article")!;
+    expect(within(tilts).getByText("10 repeticiones")).toHaveClass("mobility-dose");
+    expect(within(circles).getByText("8 círculos en cada sentido")).toHaveClass("mobility-dose");
+    expect(within(breathing).getByText("60 segundos en total")).toHaveClass("mobility-dose");
+
+    fireEvent.click(screen.getByRole("button", { name: "Empezar rutina" }));
+    expect(within(tilts).getByText("10 repeticiones")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Movilidad torácica y escapular/ }));
+    const openBook = screen.getByRole("heading", { name: "Open Book" }).closest("article")!;
+    expect(within(openBook).getByText("8 repeticiones por lado")).toHaveClass("mobility-dose");
+    fireEvent.click(screen.getByRole("button", { name: /Cadena posterior y movilidad general/ }));
+    const pigeon = screen.getByRole("heading", { name: "Inclinaciones desde posición de paloma" }).closest("article")!;
+    expect(within(pigeon).getByText("10 repeticiones por lado + 30 segundos de estiramiento por lado"))
+      .toHaveClass("mobility-dose");
+  });
+
   it("uses one series per side and a 30 second hold after pigeon repetitions", () => {
     vi.useFakeTimers();
     render(<Page />);

@@ -1585,6 +1585,19 @@ h3 {
   font-size: 17px;
 }
 
+.runner-exercise-top .mobility-dose {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--sage);
+  color: var(--ink);
+  font-family: var(--display), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .mobility-schematic {
   display: grid;
   gap: 4px;

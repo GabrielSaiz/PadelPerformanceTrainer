@@ -24,7 +24,7 @@ export function MobilityExerciseCard({ exercise, item, completedSets, started, t
         <div>
           <p className="eyebrow">{mobility.kind}</p>
           <h3>{exercise.name}</h3>
-          <p>{dose}{item.holdSeconds && ` + ${item.holdSeconds} segundos de estiramiento por lado`}</p>
+          <p className="mobility-dose">{dose}{item.holdSeconds && ` + ${item.holdSeconds} segundos de estiramiento por lado`}</p>
         </div>
         {started && <span className="exercise-set-count">{completedSets.filter(Boolean).length}/{item.sets}</span>}
       </div>
